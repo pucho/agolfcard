@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RoundsRouteImport } from './routes/rounds'
 import { Route as RoundRoundIdRouteImport } from './routes/round.$roundId'
+import { Route as RoundRoundIdSettleRouteImport } from './routes/round_.$roundId.settle'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,45 @@ const RoundRoundIdRoute = RoundRoundIdRouteImport.update({
   path: '/round/$roundId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoundRoundIdSettleRoute = RoundRoundIdSettleRouteImport.update({
+  id: '/round_/$roundId/settle',
+  path: '/round/$roundId/settle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/rounds': typeof RoundsRoute
   '/round/$roundId': typeof RoundRoundIdRoute
+  '/round/$roundId/settle': typeof RoundRoundIdSettleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/rounds': typeof RoundsRoute
   '/round/$roundId': typeof RoundRoundIdRoute
+  '/round/$roundId/settle': typeof RoundRoundIdSettleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/rounds': typeof RoundsRoute
   '/round/$roundId': typeof RoundRoundIdRoute
+  '/round_/$roundId/settle': typeof RoundRoundIdSettleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/rounds' | '/round/$roundId'
+  fullPaths: '/' | '/rounds' | '/round/$roundId' | '/round/$roundId/settle'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/rounds' | '/round/$roundId'
-  id: '__root__' | '/' | '/rounds' | '/round/$roundId'
+  to: '/' | '/rounds' | '/round/$roundId' | '/round/$roundId/settle'
+  id:
+    '__root__' | '/' | '/rounds' | '/round/$roundId' | '/round_/$roundId/settle'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RoundsRoute: typeof RoundsRoute
   RoundRoundIdRoute: typeof RoundRoundIdRoute
+  RoundRoundIdSettleRoute: typeof RoundRoundIdSettleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +93,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoundRoundIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/round_/$roundId/settle': {
+      id: '/round_/$roundId/settle'
+      path: '/round/$roundId/settle'
+      fullPath: '/round/$roundId/settle'
+      preLoaderRoute: typeof RoundRoundIdSettleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +107,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RoundsRoute: RoundsRoute,
   RoundRoundIdRoute: RoundRoundIdRoute,
+  RoundRoundIdSettleRoute: RoundRoundIdSettleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

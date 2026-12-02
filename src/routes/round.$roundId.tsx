@@ -9,8 +9,9 @@ import { courseHandicap } from '../lib/handicap'
 import { MAX_NAME, type Round, layoutHoleCount, parseHcp, parseIndex, roundHoles } from '../lib/round'
 import { useStore } from '../lib/store'
 import { summary } from '../lib/summary'
-import { leaderFlags, nineSegments, playerStrokes, roundTotals } from '../lib/totals'
-import { formatHandicap, t } from '../strings'
+import { scoreDifferential } from '../lib/differential'
+import { leaderFlags, nineSegments, playerStrokes, puttsTotal, roundTotals } from '../lib/totals'
+import { formatDecimal, formatHandicap, t } from '../strings'
 
 export const Route = createFileRoute('/round/$roundId')({ component: RoundScreen })
 
@@ -37,6 +38,7 @@ function RoundScreen() {
 
 function Scoring({ round }: { round: Round }) {
   const tap = useStore((s) => s.tap)
+  const tapPutts = useStore((s) => s.tapPutts)
   const header = useRef<HTMLElement>(null)
 
   // The sticky header changes height with the number of players. Hole rows
@@ -79,7 +81,7 @@ function Scoring({ round }: { round: Round }) {
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
           {round.players.map((player, p) => (
-            <PlayerTile key={p} name={player.name} index={player.index} total={totals[p]} lead={lead[p]} compact={count >= 3} extra={extra(p)} />
+            <PlayerTile key={p} name={player.name} index={player.index} total={totals[p]} lead={lead[p]} compact={count >= 3} extra={extra(p)} putts={puttsTotal(round, p)} />
           ))}
         </div>
         {result && <GameStrip title={gameTitle(round, t)} lines={stripLines} />}
@@ -99,7 +101,14 @@ function Scoring({ round }: { round: Round }) {
               </div>
             )}
             {segment.holes.map((h) => (
-              <HoleRow key={h} round={round} hole={h} strokes={strokes} onTap={(p, delta) => tap(round.id, p, h, delta)} />
+              <HoleRow
+                key={h}
+                round={round}
+                hole={h}
+                strokes={strokes}
+                onTap={(p, delta) => tap(round.id, p, h, delta)}
+                onPutt={(p, delta) => tapPutts(round.id, p, h, delta)}
+              />
             ))}
             <NineRow round={round} nines={totals.map((total) => total.nines[s])} holes={segment.holes.length} />
           </Fragment>
@@ -217,6 +226,12 @@ function AfterRound({ round }: { round: Round }) {
         aria-label={t.summaryLabel}
         className="min-h-[170px] w-full resize-y rounded-[10px] border-2 border-ink bg-paper p-2.5 font-mono text-[14px] whitespace-pre text-ink"
       />
+      <Differentials round={round} />
+      {round.game && (
+        <Link to="/round/$roundId/settle" params={{ roundId: round.id }} className={button.secondary}>
+          {t.settle}
+        </Link>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <Link to="/" className={button.secondary}>
           {t.newRound}
@@ -226,5 +241,27 @@ function AfterRound({ round }: { round: Round }) {
         </Link>
       </div>
     </section>
+  )
+}
+
+/** The handicap preview: each player's estimated score differential, once they have all 18 holes. */
+function Differentials({ round }: { round: Round }) {
+  const rows = round.players
+    .map((player, p) => ({ name: player.name, value: scoreDifferential(round, p) }))
+    .filter((row) => row.value != null)
+  if (rows.length === 0) return null
+  return (
+    <div className="rounded-[10px] border-2 border-ink p-2.5">
+      <h3 className="text-[13px] font-bold uppercase">{t.differential}</h3>
+      <ul className="grid grid-cols-2 gap-x-3 font-semibold">
+        {rows.map((row) => (
+          <li key={row.name} className="flex min-w-0 items-baseline gap-1.5">
+            <span className="truncate">{row.name}</span>
+            <span className="flex-none font-bold tabular-nums">{formatDecimal(row.value as number)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className={hint}>{t.differentialHint}</p>
+    </div>
   )
 }

@@ -9,10 +9,12 @@ describe('summary', () => {
     const lines = text.split('\n')
     expect(lines.slice(0, 7)).toEqual([
       'Club de Golf del Uruguay, 18 hoyos, 1/12/2026',
-      'Fran (Azul): 83 (+10) en 18, ida 46, vuelta 37, neto -6, hcp 16, índice 12,3',
-      'Ana (Roja): 109 (+36) en 18, ida 55, vuelta 54, neto +19, hcp 17, índice 20',
-      'Beto (Blanca): 72 (-1) en 18, ida 36, vuelta 36, neto E, hcp +1, índice 0',
-      'Caro (Dorada): 108 (+35) en 18, ida 54, vuelta 54, neto +1, hcp 34, índice 31,4',
+      // Differentials: 113 ÷ 137 × (83 − 73.8) = 7.59; 113 ÷ 123 × (109 − 68.4) = 37.30;
+      // 113 ÷ 133 × (72 − 72.2) = −0.17; 113 ÷ 129 × (108 − 70.7) = 32.67. No hole is capped.
+      'Fran (Azul): 83 (+10) en 18, ida 46, vuelta 37, neto -6, hcp 16, índice 12,3, diferencial est. 7,6',
+      'Ana (Roja): 109 (+36) en 18, ida 55, vuelta 54, neto +19, hcp 17, índice 20, diferencial est. 37,3',
+      'Beto (Blanca): 72 (-1) en 18, ida 36, vuelta 36, neto E, hcp +1, índice 0, diferencial est. -0,2',
+      'Caro (Dorada): 108 (+35) en 18, ida 54, vuelta 54, neto +1, hcp 34, índice 31,4, diferencial est. 32,7',
       '',
       'Hoyo Par Fran     Ana      Beto     Caro',
     ])
@@ -52,7 +54,30 @@ describe('summary', () => {
 
   it('is available in English from the same strings file', () => {
     expect(summary(fixtureRound(), strings.en).split('\n')[1]).toBe(
-      'Fran (Azul): 83 (+10) thru 18, out 46, in 37, net -6, hcp 16, index 12.3',
+      'Fran (Azul): 83 (+10) thru 18, out 46, in 37, net -6, hcp 16, index 12.3, est. differential 7.6',
     )
+  })
+
+  it('adds the game, its result and the putts when the round has them', () => {
+    const round = fixtureRound()
+    round.game = {
+      id: 'stableford',
+      net: true,
+      allowance: 100,
+      format: 'match',
+      teams: null,
+      wolfPoints: { pair: 2, others: 3, lone: 4, loneLoss: 1 },
+      members: null,
+    }
+    round.putts = round.players.map(() => new Array(18).fill(2))
+    const lines = summary(round, strings.es).split('\n')
+    expect(lines[1]).toBe(
+      'Fran (Azul): 83 (+10) en 18, ida 46, vuelta 37, neto -6, putts 36, hcp 16, índice 12,3, diferencial est. 7,6',
+    )
+    expect(lines.slice(5, 8)).toEqual([
+      'Juego: Stableford · Neto 100%',
+      'Fran 42 pts · Ana 17 pts · Beto 36 pts · Caro 35 pts',
+      '',
+    ])
   })
 })

@@ -1,8 +1,9 @@
 import { gameTitle, resultLines } from '../games/format'
 import { scoreGame } from '../games/index'
-import { type Strings, formatDate, formatHandicap } from '../strings'
+import { type Strings, formatDate, formatDecimal, formatHandicap } from '../strings'
 import { type Round, roundHoles } from './round'
-import { rel, roundTotals } from './totals'
+import { scoreDifferential } from './differential'
+import { puttsTotal, rel, roundTotals } from './totals'
 
 function pad(value: string | number, width: number): string {
   return String(value).padEnd(width, ' ')
@@ -30,11 +31,15 @@ export function summary(round: Round, s: Strings): string {
         )
       }
       if (total.netToPar != null) bits.push(`${s.sum.net} ${rel(total.netToPar)}`)
+      const putts = puttsTotal(round, p)
+      if (putts != null) bits.push(`${s.sum.putts} ${putts}`)
     } else {
       bits.push(s.sum.noScore)
     }
     if (total.playingHcp != null) bits.push(`${s.sum.hcp} ${formatHandicap(total.playingHcp, s)}`)
     if (player.index != null) bits.push(`${s.sum.index} ${formatHandicap(player.index, s)}`)
+    const differential = scoreDifferential(round, p)
+    if (differential != null) bits.push(`${s.sum.differential} ${formatDecimal(differential, s)}`)
     lines.push(`${player.name} (${player.tee.name}): ${bits.join(', ')}`)
   })
 

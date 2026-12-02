@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Round } from '../lib/round'
 import { type NineTotal, type PlayerTotal, rel, scoreMark } from '../lib/totals'
 import { formatHandicap, t } from '../strings'
@@ -17,6 +18,8 @@ export function PlayerTile(props: {
   compact: boolean
   /** The player's points in the game, when it has them. */
   extra?: string
+  /** Total putts, when the round counts them. */
+  putts?: number | null
 }) {
   const { total, compact } = props
   const played = total.thru > 0
@@ -43,6 +46,7 @@ export function PlayerTile(props: {
       )}
       <span className={line}>{total.netToPar != null ? t.net(rel(total.netToPar)) : BLANK}</span>
       <span className={line}>{[hcp, index].filter(Boolean).join(' · ') || BLANK}</span>
+      {props.putts != null && <span className={line}>{t.puttsShort(props.putts)}</span>}
     </div>
   )
 }
@@ -121,6 +125,9 @@ function Counter(props: {
   strokes: number
   score: number | null
   onTap: (delta: 1 | -1) => void
+  /** Putts on this hole; undefined when the round is not counting them. */
+  putts?: number | null
+  onPutt?: (delta: 1 | -1) => void
 }) {
   const { strokes } = props
   const mark = scoreMark(props.score, props.par) ?? 'none'
@@ -152,6 +159,21 @@ function Counter(props: {
           +
         </button>
       </div>
+      {props.putts !== undefined && (
+        <>
+          <span className="text-center text-[14px] font-bold tabular-nums">
+            {t.putts} {props.putts ?? DASH}
+          </span>
+          <div className="grid grid-cols-2 gap-1">
+            <button type="button" aria-label={t.puttsMinus(props.hole, props.name)} onClick={() => props.onPutt?.(-1)} className={`${pm} bg-paper text-ink`}>
+              −
+            </button>
+            <button type="button" aria-label={t.puttsPlus(props.hole, props.name)} onClick={() => props.onPutt?.(1)} className={`${pm} bg-paper text-ink`}>
+              +
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -163,6 +185,9 @@ export function HoleRow(props: {
   /** strokes[player][hole] */
   strokes: number[][]
   onTap: (player: number, delta: 1 | -1) => void
+  onPutt: (player: number, delta: 1 | -1) => void
+  /** Something the game needs on this hole, across the full width. */
+  footer?: ReactNode
 }) {
   const { round, hole } = props
   const first = round.players[0].tee
@@ -189,8 +214,11 @@ export function HoleRow(props: {
           strokes={props.strokes[p][hole]}
           score={round.scores[p][hole]}
           onTap={(delta) => props.onTap(p, delta)}
+          putts={round.putts ? round.putts[p][hole] : undefined}
+          onPutt={(delta) => props.onPutt(p, delta)}
         />
       ))}
+      {props.footer && <div className="col-span-full">{props.footer}</div>}
     </section>
   )
 }

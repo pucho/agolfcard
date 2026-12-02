@@ -125,3 +125,9 @@ export function scoreMark(score: number | null, par: number): ScoreMark {
   if (d >= 2) return 'double'
   return null
 }
+
+/** Putts over the holes in play; null when the round is not counting putts. */
+export function puttsTotal(round: Round, player: number): number | null {
+  if (!round.putts) return null
+  return roundHoles(round).reduce((sum, h) => sum + (round.putts![player][h] ?? 0), 0)
+}
