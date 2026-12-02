@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RoundsRouteImport } from './routes/rounds'
+import { Route as RoundRoundIdRouteImport } from './routes/round.$roundId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoundsRoute = RoundsRouteImport.update({
+  id: '/rounds',
+  path: '/rounds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoundRoundIdRoute = RoundRoundIdRouteImport.update({
+  id: '/round/$roundId',
+  path: '/round/$roundId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/rounds': typeof RoundsRoute
+  '/round/$roundId': typeof RoundRoundIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/rounds': typeof RoundsRoute
+  '/round/$roundId': typeof RoundRoundIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/rounds': typeof RoundsRoute
+  '/round/$roundId': typeof RoundRoundIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/rounds' | '/round/$roundId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/rounds' | '/round/$roundId'
+  id: '__root__' | '/' | '/rounds' | '/round/$roundId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RoundsRoute: typeof RoundsRoute
+  RoundRoundIdRoute: typeof RoundRoundIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rounds': {
+      id: '/rounds'
+      path: '/rounds'
+      fullPath: '/rounds'
+      preLoaderRoute: typeof RoundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/round/$roundId': {
+      id: '/round/$roundId'
+      path: '/round/$roundId'
+      fullPath: '/round/$roundId'
+      preLoaderRoute: typeof RoundRoundIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RoundsRoute: RoundsRoute,
+  RoundRoundIdRoute: RoundRoundIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

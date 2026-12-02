@@ -24,7 +24,9 @@ npm run build
 
 ## Build-out
 
-**Status: steps 1-6 in progress.** Update this line when a step lands.
+**Status: steps 1-6 done (1 December 2026). Next: step 7, Fran's check of
+both courses against the printed cards, then step 8.** Update this line when a
+step lands.
 
 - Follow the build steps in PLAN.md in order. A step is done only when its
   check has been run and its output seen, not when the code is written.
@@ -50,7 +52,13 @@ npm run build
   animation, no images. Colours come only from the theme tokens in
   `src/index.css` (`ink`, `paper`, `over`, `under`).
 - **Four players at 360 px wide** is the layout that breaks first. Check it in
-  a browser before calling a screen done.
+  a browser before calling a screen done. `src/lib/fixtures.ts` holds a
+  four-player round with its totals worked out by hand in the comment; enter
+  it and compare.
+- **A round carries its own copy of the card** (`TeeSnapshot` in
+  `src/lib/round.ts`): par, stroke index, yards, rating and slope as they were
+  at the start. Totals are computed from the round alone, never by looking the
+  course up again, so fixing `courses.json` does not rewrite saved rounds.
 - **Scoring maths lives in pure functions in `src/lib/`, with tests.**
   Components call them and never work out handicaps, strokes or totals inline.
   Par, stroke index and score marks follow each player's own tee.
