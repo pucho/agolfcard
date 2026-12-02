@@ -22,6 +22,12 @@ npm run validate:courses
 npm run build      # static site in dist/
 ```
 
+## Deploy
+
+A push to `main` runs the checks and publishes to GitHub Pages
+(`.github/workflows/deploy.yml`). The page works offline after one visit and
+can be added to the phone's home screen.
+
 ## Course data
 
 All course numbers live in `data/courses.json`. `data/SOURCES.md` records where

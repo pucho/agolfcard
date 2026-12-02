@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type Round, STORAGE_VERSION, normalizeStored, tapRound } from './round'
+import { type Round, type RoundPlayer, STORAGE_VERSION, editPlayer, normalizeStored, tapRound } from './round'
 
 /** The one key this app uses. A change to the stored shape needs a new version and a migration. */
 export const STORAGE_KEY = 'agolfcard-v1'
@@ -29,6 +29,7 @@ interface State {
   saveFailed: boolean
   addRound: (round: Round) => void
   tap: (roundId: string, player: number, hole: number, delta: 1 | -1) => void
+  editPlayer: (roundId: string, player: number, change: Partial<Pick<RoundPlayer, 'name' | 'index' | 'hcp'>>) => void
   removeRound: (roundId: string) => void
   retrySave: () => void
 }
@@ -42,6 +43,8 @@ export const useStore = create<State>((set, get) => {
     addRound: (round) => commit([round, ...get().rounds]),
     tap: (roundId, player, hole, delta) =>
       commit(get().rounds.map((r) => (r.id === roundId ? tapRound(r, player, hole, delta, Date.now()) : r))),
+    editPlayer: (roundId, player, change) =>
+      commit(get().rounds.map((r) => (r.id === roundId ? editPlayer(r, player, change, Date.now()) : r))),
     removeRound: (roundId) => commit(get().rounds.filter((r) => r.id !== roundId)),
     retrySave: () => set({ saveFailed: !write(get().rounds) }),
   }

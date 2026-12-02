@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureRound } from './fixtures'
-import { tapRound } from './round'
+import { editPlayer, tapRound } from './round'
 import { leaderFlags, nineSegments, playerStrokes, rel, roundTotals, scoreMark } from './totals'
 
 const CGU_SI = [15, 1, 7, 11, 5, 9, 13, 17, 3, 2, 10, 12, 14, 6, 18, 16, 4, 8]
@@ -74,6 +74,16 @@ describe('roundTotals, part-way through', () => {
     const round = fixtureRound()
     round.players[0].hcp = null
     expect(roundTotals(round)[0]).toMatchObject({ strokes: 83, received: 0, playingHcp: null, netToPar: null })
+  })
+})
+
+describe('a handicap corrected during the round', () => {
+  it('moves the net score and the strokes, not the gross', () => {
+    // Ana goes from 17 to 20: 109 − 20 − 73 = +16, and two strokes on SI 1 and 2.
+    const round = editPlayer(fixtureRound(), 1, { hcp: 20 }, 1)
+    const ana = roundTotals(round)[1]
+    expect(ana).toMatchObject({ strokes: 109, received: 20, playingHcp: 20, netToPar: 16 })
+    expect(playerStrokes(round, 1)).toEqual(CGU_SI.map((si) => (si <= 2 ? 2 : 1)))
   })
 })
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureRound } from './fixtures'
 import {
+  editPlayer,
   holesForLength,
   isComplete,
   normalizeRound,
@@ -116,5 +117,18 @@ describe('reading stored rounds', () => {
     expect(fixed.scores[0][1]).toBe(5)
     expect(fixed.scores[1]).toEqual(new Array(18).fill(null))
     expect(fixed.players[2].hcp).toBeNull()
+  })
+})
+
+describe('editPlayer', () => {
+  it('corrects a name, index or handicap and leaves the scores and the tee alone', () => {
+    const round = fixtureRound()
+    const next = editPlayer(round, 1, { hcp: 20, index: 22.5 }, 77)
+    expect(next.players[1]).toMatchObject({ name: 'Ana', index: 22.5, hcp: 20 })
+    expect(next.players[1].tee).toEqual(round.players[1].tee)
+    expect(next.scores).toEqual(round.scores)
+    expect(next.updatedAt).toBe(77)
+    expect(round.players[1].hcp).toBe(17)
+    expect(editPlayer(round, 9, { hcp: 1 }, 77)).toBe(round)
   })
 })

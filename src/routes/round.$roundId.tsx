@@ -1,12 +1,14 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { HoleJump, HoleRow, NineRow, PlayerTile } from '../components/scoring'
-import { SaveStatus, TopBar, box, button, h1, h2, wrap } from '../components/ui'
-import { type Round, roundHoles } from '../lib/round'
+import { SaveStatus, TextField, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
+import { sum } from '../lib/courses'
+import { courseHandicap } from '../lib/handicap'
+import { MAX_NAME, type Round, layoutHoleCount, parseHcp, parseIndex, roundHoles } from '../lib/round'
 import { useStore } from '../lib/store'
 import { summary } from '../lib/summary'
 import { leaderFlags, nineSegments, playerStrokes, roundTotals } from '../lib/totals'
-import { t } from '../strings'
+import { formatHandicap, t } from '../strings'
 
 export const Route = createFileRoute('/round/$roundId')({ component: RoundScreen })
 
@@ -88,9 +90,77 @@ function Scoring({ round }: { round: Round }) {
           </Fragment>
         ))}
 
+        <PlayersBox round={round} />
         <AfterRound round={round} />
       </main>
     </>
+  )
+}
+
+/** Names, indexes and course handicaps, editable while the round is scored. */
+function PlayersBox({ round }: { round: Round }) {
+  const nine = roundHoles(round).length < layoutHoleCount(round)
+  return (
+    <section className={box}>
+      <h2 className={h2}>{t.players}</h2>
+      {round.players.map((_, p) => (
+        <PlayerEditor key={p} round={round} player={p} />
+      ))}
+      <p className={hint}>
+        {t.editHint}
+        {nine ? ` ${t.nineHint}` : ''}
+      </p>
+    </section>
+  )
+}
+
+function PlayerEditor({ round, player }: { round: Round; player: number }) {
+  const edit = useStore((s) => s.editPlayer)
+  const stored = round.players[player]
+  // The fields hold what was typed, so "12," can be on its way to "12,3".
+  const [name, setName] = useState(stored.name)
+  const [index, setIndex] = useState(stored.index == null ? '' : formatHandicap(stored.index))
+  const [hcp, setHcp] = useState(stored.hcp == null ? '' : formatHandicap(stored.hcp))
+  const tee = stored.tee
+  return (
+    <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] items-end gap-2">
+      <TextField
+        label={`${t.player(player + 1)} · ${tee.name}`}
+        value={name}
+        maxLength={MAX_NAME}
+        onChange={(value) => {
+          setName(value)
+          edit(round.id, player, { name: value.trim() ? value.slice(0, MAX_NAME) : t.player(player + 1) })
+        }}
+      />
+      <TextField
+        label={t.index}
+        value={index}
+        inputMode="decimal"
+        maxLength={5}
+        onChange={(value) => {
+          setIndex(value)
+          const parsed = parseIndex(value)
+          const auto = courseHandicap(parsed, tee.slope, tee.rating, sum(tee.par))
+          if (auto == null) {
+            edit(round.id, player, { index: parsed })
+          } else {
+            setHcp(formatHandicap(auto))
+            edit(round.id, player, { index: parsed, hcp: auto })
+          }
+        }}
+      />
+      <TextField
+        label={t.hcp}
+        value={hcp}
+        inputMode="numeric"
+        maxLength={3}
+        onChange={(value) => {
+          setHcp(value)
+          edit(round.id, player, { hcp: parseHcp(value) })
+        }}
+      />
+    </div>
   )
 }
 

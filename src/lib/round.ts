@@ -85,6 +85,21 @@ export function tapRound(round: Round, player: number, hole: number, delta: 1 | 
   return { ...round, scores, updatedAt: now }
 }
 
+/**
+ * A correction made while the round is being scored. The tee cannot change:
+ * it carries the par and stroke indexes the scores were entered against.
+ */
+export function editPlayer(
+  round: Round,
+  player: number,
+  change: Partial<Pick<RoundPlayer, 'name' | 'index' | 'hcp'>>,
+  now: number,
+): Round {
+  if (!round.players[player]) return round
+  const players = round.players.map((p, i) => (i === player ? { ...p, ...change } : p))
+  return { ...round, players, updatedAt: now }
+}
+
 export function createRound(args: {
   id: string
   now: number

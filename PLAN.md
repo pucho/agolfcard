@@ -154,6 +154,7 @@ Setting up a round:
 - Pick one of the two courses with a two-button selector. The last one used is preselected.
 - Pick the layout if the course has more than one, and choose 18 holes, front nine or back nine.
 - Add one to four players. Each has a name, a handicap index and a tee.
+- Names, indexes and course handicaps can be corrected on the scoring screen during the round. The tee cannot.
 - The course handicap fills in from the formula below and can be overwritten by hand. When the tee has no rating or slope, the field is empty and must be typed in.
 
 ```
@@ -316,11 +317,11 @@ agolfcard/
 ```
 
 - Tests run with Vitest (`npm test`) and sit beside the code as `*.test.ts`. The handicap, net-score and totals functions are pure and must be covered.
-- A web app manifest and a service worker (`vite-plugin-pwa`, added in step 8) make it installable and usable offline. `courses.json` is bundled with the app, so it needs no fetch of its own.
+- A web app manifest and a service worker (`vite-plugin-pwa`) make it installable and usable offline. `courses.json` is bundled with the app, so it needs no fetch of its own.
 - Rounds are stored in `localStorage` under one versioned key, with every read and write wrapped in try and catch.
 - All interface text sits in one strings file so the language can be switched.
 - Barlow and Barlow Condensed are self-hosted through `@fontsource`.
-- Hosting is chosen at step 8: GitHub Pages or Cloudflare from the main branch. Until then the build is host-agnostic, with relative asset paths and hash routing. See the open decisions for the alternative of publishing it as a Claude artifact.
+- Hosting is GitHub Pages, deployed from the main branch by a GitHub Actions workflow once the checks pass. The build stays host-agnostic, with relative asset paths and hash routing, so it can move to another host unchanged. See the open decisions for the alternative of publishing it as a Claude artifact.
 
 ## Build steps
 
@@ -349,7 +350,7 @@ Version 2 steps, started only after version 1 is deployed and has been used for 
 
 Nine choices are Francisco's to make. Each has a default that Claude Code should use if nothing else is said.
 
-- [ ] **Where it is published.** Default: a public static site, so any golfer in Uruguay can open it without a Claude account. The alternative is a Claude artifact like the current page, which is private until shared and can sync scores to Claude.
+- [x] **Where it is published.** Decided 1 December 2026: GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to main. Original default: a public static site, so any golfer in Uruguay can open it without a Claude account. The alternative is a Claude artifact like the current page, which is private until shared and can sync scores to Claude.
 - [ ] **Language.** Default: Spanish interface, with English available from the strings file.
 - [ ] **Number of players.** Default: up to four. The current page has three.
 - [ ] **Scoring formats.** Default: stroke play with gross and net. Stableford points could be added as a display option if the clubs' competitions use them.

@@ -58,6 +58,8 @@ const es = {
   plus: (hole: number, name: string) => `Más uno, hoyo ${hole}, ${name}`,
   jump: 'Ir a un hoyo',
   goToHole: (n: number) => `Ir al hoyo ${n}`,
+  editHint:
+    'Se puede corregir durante la ronda. Al cambiar el índice se recalcula el Hcp; el Hcp también se puede escribir a mano.',
   afterRound: 'Después de la ronda',
   copy: 'Copiar resultados',
   copied: 'Copiado',
@@ -132,6 +134,8 @@ const en: typeof es = {
   plus: (hole, name) => `Plus one, hole ${hole}, ${name}`,
   jump: 'Jump to hole',
   goToHole: (n) => `Go to hole ${n}`,
+  editHint:
+    'These can be corrected during the round. Changing the index works the Hcp out again; the Hcp can also be typed by hand.',
   afterRound: 'After the round',
   copy: 'Copy scores',
   copied: 'Copied',
