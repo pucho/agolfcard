@@ -1,3 +1,5 @@
+import { gameTitle, resultLines } from '../games/format'
+import { scoreGame } from '../games/index'
 import { type Strings, formatDate, formatHandicap } from '../strings'
 import { type Round, roundHoles } from './round'
 import { rel, roundTotals } from './totals'
@@ -35,6 +37,12 @@ export function summary(round: Round, s: Strings): string {
     if (player.index != null) bits.push(`${s.sum.index} ${formatHandicap(player.index, s)}`)
     lines.push(`${player.name} (${player.tee.name}): ${bits.join(', ')}`)
   })
+
+  const result = scoreGame(round)
+  if (result) {
+    lines.push(`${s.game}: ${gameTitle(round, s)}`)
+    lines.push(...resultLines(round, result, s))
+  }
 
   const scored = roundHoles(round).filter((h) => round.scores.some((row) => row[h] != null))
   if (scored.length > 0) {

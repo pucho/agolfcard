@@ -1,6 +1,18 @@
 import { type Course, type Layout, findCourse, findLayout, findTee, sum, teePar } from './courses'
 import { courseHandicap } from './handicap'
-import { MAX_PLAYERS, type PlayerSetup, type Round, parseHcp, parseIndex } from './round'
+import { PAIRINGS, defaultGame } from '../games/index'
+import type { GameDef } from '../games/types'
+import {
+  DEFAULT_WOLF_POINTS,
+  type GameConfig,
+  type GameFormat,
+  MAX_PLAYERS,
+  type PlayerSetup,
+  type Round,
+  type WolfPoints,
+  parseHcp,
+  parseIndex,
+} from './round'
 
 /** A player as typed on the setup screen, before the round starts. */
 export interface DraftPlayer {
@@ -56,5 +68,49 @@ export function toPlayerSetup(player: DraftPlayer, layout: Layout): PlayerSetup 
     index: parseIndex(player.index),
     hcp: player.hcp != null && parseHcp(player.hcp) != null ? parseHcp(player.hcp) : autoHcp(player, layout),
     teeId: findTee(layout, player.teeId).id,
+  }
+}
+
+/** The game as chosen on the setup screen. Numbers are held as typed. */
+export interface DraftGame {
+  net: boolean
+  allowance: string
+  format: GameFormat
+  /** Which of the three pairings of four players. */
+  pairing: number
+  wolfPoints: Record<keyof WolfPoints, string>
+}
+
+export function initialDraftGame(): DraftGame {
+  const w = DEFAULT_WOLF_POINTS
+  return {
+    net: true,
+    allowance: '100',
+    format: 'match',
+    pairing: 0,
+    wolfPoints: { pair: String(w.pair), others: String(w.others), lone: String(w.lone), loneLoss: String(w.loneLoss) },
+  }
+}
+
+function whole(text: string, fallback: number, max: number): number {
+  const value = Number(text.trim().replace(',', '.'))
+  return text.trim() !== '' && Number.isFinite(value) ? Math.max(0, Math.min(max, Math.round(value))) : fallback
+}
+
+/** The game to store with the round. Anything left empty falls back to the game's default. */
+export function toGameConfig(def: GameDef, draft: DraftGame, people: number): GameConfig {
+  const base = defaultGame(def, people, def.formats ? draft.format : 'match')
+  const w = DEFAULT_WOLF_POINTS
+  return {
+    ...base,
+    net: draft.net,
+    allowance: whole(draft.allowance, base.allowance, 100),
+    teams: def.teams(people) ? (PAIRINGS[draft.pairing] ?? PAIRINGS[0]) : null,
+    wolfPoints: {
+      pair: whole(draft.wolfPoints.pair, w.pair, 99),
+      others: whole(draft.wolfPoints.others, w.others, 99),
+      lone: whole(draft.wolfPoints.lone, w.lone, 99),
+      loneLoss: whole(draft.wolfPoints.loneLoss, w.loneLoss, 99),
+    },
   }
 }

@@ -1,9 +1,19 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Segmented, TextField, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
+import { Choices, Segmented, TextField, TopBar, box, button, fieldLabel, h1, h2, hint, wrap } from '../components/ui'
+import { PAIRINGS, gamesFor } from '../games/index'
 import { courses, findCourse, findLayout, findTee, sum, teePar } from '../lib/courses'
-import { MAX_NAME, MAX_PLAYERS, type RoundLength, createRound, isComplete, newId } from '../lib/round'
-import { type DraftPlayer, autoHcp, initialDraft, lastTeeFor, toPlayerSetup } from '../lib/setup'
+import { type GameId, MAX_NAME, MAX_PLAYERS, type RoundLength, type WolfPoints, createRound, isComplete, newId } from '../lib/round'
+import {
+  type DraftGame,
+  type DraftPlayer,
+  autoHcp,
+  initialDraft,
+  initialDraftGame,
+  lastTeeFor,
+  toGameConfig,
+  toPlayerSetup,
+} from '../lib/setup'
 import { useStore } from '../lib/store'
 import { formatDate, formatDecimal, formatHandicap, formatThousands, t } from '../strings'
 
@@ -21,9 +31,25 @@ function Setup() {
   const [players, setPlayers] = useState<DraftPlayer[]>(initial.players)
   const [nextKey, setNextKey] = useState(initial.players.length)
 
+  const [gameId, setGameId] = useState<GameId | 'none'>('none')
+  const [game, setGame] = useState<DraftGame>(initialDraftGame)
+  const [putts, setPutts] = useState(false)
+
   const course = findCourse(courseId) ?? courses[0]
   const layout = findLayout(course, layoutId)
   const open = rounds[0] && !isComplete(rounds[0]) ? rounds[0] : null
+
+  // Only the games that fit this group and this round length are offered.
+  const fullRound = layout.par.length > 9 && length === '18'
+  const available = gamesFor(players.length, fullRound)
+  const def = available.find((g) => g.id === gameId)
+  const names = players.map((p, i) => p.name.trim() || t.player(i + 1))
+
+  const chooseGame = (id: GameId | 'none') => {
+    setGameId(id)
+    const next = available.find((g) => g.id === id)
+    if (next) setGame((g) => ({ ...g, allowance: String(next.defaultAllowance(next.formats ? g.format : 'match')) }))
+  }
 
   const update = (key: number, change: Partial<DraftPlayer>) =>
     setPlayers((list) => list.map((p) => (p.key === key ? { ...p, ...change } : p)))
@@ -61,6 +87,8 @@ function Setup() {
       length,
       players: players.map((p) => toPlayerSetup(p, layout)),
       defaultName: t.player,
+      game: def ? toGameConfig(def, game, players.length) : null,
+      putts,
     })
     addRound(round)
     navigate({ to: '/round/$roundId', params: { roundId: round.id } })
@@ -177,6 +205,97 @@ function Setup() {
             {t.hcpHint}
             {layout.par.length > 9 && length !== '18' ? ` ${t.nineHint}` : ''}
           </p>
+        </section>
+
+        <section className={box}>
+          <h2 className={h2}>{t.game}</h2>
+          <Choices
+            label={t.game}
+            value={def ? def.id : 'none'}
+            onChange={chooseGame}
+            options={[
+              { value: 'none' as const, label: t.noGame },
+              ...available.map((g) => ({ value: g.id, label: t.gameNames[g.id] })),
+            ]}
+          />
+          {def?.formats && (
+            <Segmented
+              label={t.format}
+              value={game.format}
+              onChange={(format) => setGame((g) => ({ ...g, format, allowance: String(def.defaultAllowance(format)) }))}
+              options={(['match', 'total'] as const).map((value) => ({ value, label: t.formats[value] }))}
+            />
+          )}
+          {def?.teams(players.length) && (
+            <div className="flex flex-col gap-1">
+              <span className={fieldLabel}>{t.teams}</span>
+              <Choices
+                label={t.teams}
+                columns={1}
+                value={String(game.pairing)}
+                onChange={(value) => setGame((g) => ({ ...g, pairing: Number(value) }))}
+                options={PAIRINGS.map(([a, b], i) => ({
+                  value: String(i),
+                  label: `${a.map((p) => names[p]).join(' + ')} ${t.versus} ${b.map((p) => names[p]).join(' + ')}`,
+                }))}
+              />
+            </div>
+          )}
+          {def && (
+            <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-end gap-2">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className={fieldLabel}>{t.scoring}</span>
+                <Segmented
+                  label={t.scoring}
+                  value={game.net ? 'net' : 'gross'}
+                  onChange={(value) => setGame((g) => ({ ...g, net: value === 'net' }))}
+                  options={[
+                    { value: 'net', label: t.scoringNet },
+                    { value: 'gross', label: t.scoringGross },
+                  ]}
+                />
+              </div>
+              {game.net && (
+                <TextField
+                  label={t.allowance}
+                  value={game.allowance}
+                  inputMode="numeric"
+                  maxLength={3}
+                  onChange={(allowance) => setGame((g) => ({ ...g, allowance }))}
+                />
+              )}
+            </div>
+          )}
+          {def?.id === 'wolf' && (
+            <div className="flex flex-col gap-1">
+              <span className={fieldLabel}>{t.wolfPoints}</span>
+              <div className="grid grid-cols-2 gap-2">
+                {(Object.keys(t.wolfPointNames) as (keyof WolfPoints)[]).map((key) => (
+                  <TextField
+                    key={key}
+                    label={t.wolfPointNames[key]}
+                    value={game.wolfPoints[key]}
+                    inputMode="numeric"
+                    maxLength={2}
+                    onChange={(value) => setGame((g) => ({ ...g, wolfPoints: { ...g.wolfPoints, [key]: value } }))}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          {def?.strokes === 'offLow' && game.net && <p className={hint}>{t.gameHint}</p>}
+          <div className="flex flex-col gap-0.5">
+            <span className={fieldLabel}>{t.puttsToggle}</span>
+            <Segmented
+              label={t.puttsToggle}
+              value={putts ? 'yes' : 'no'}
+              onChange={(value) => setPutts(value === 'yes')}
+              options={[
+                { value: 'no', label: t.no },
+                { value: 'yes', label: t.yes },
+              ]}
+            />
+          </div>
         </section>
 
         <button type="button" className={button.primary} onClick={start}>

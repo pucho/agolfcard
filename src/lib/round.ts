@@ -29,6 +29,56 @@ export interface RoundPlayer {
   tee: TeeSnapshot
 }
 
+export const GAME_IDS = [
+  'stableford',
+  'skins',
+  'match',
+  'nassau',
+  'nines',
+  'fourball',
+  'sixes',
+  'wolf',
+  'foursomes',
+  'greensomes',
+] as const
+export type GameId = (typeof GAME_IDS)[number]
+export type GameFormat = 'match' | 'total'
+
+/** Local versions of Wolf differ, so the values are stored with the round. */
+export interface WolfPoints {
+  /** Wolf and partner win: each. */
+  pair: number
+  /** The other pair wins: each. */
+  others: number
+  /** Lone wolf wins. */
+  lone: number
+  /** Lone wolf loses: to each of the other three. */
+  loneLoss: number
+}
+export const DEFAULT_WOLF_POINTS: WolfPoints = { pair: 2, others: 3, lone: 4, loneLoss: 1 }
+
+/** The game played on top of the scorecard. It reads the scores; it never changes them. */
+export interface GameConfig {
+  id: GameId
+  /** Net uses handicap strokes; gross ignores them. */
+  net: boolean
+  /** Handicap allowance, as a percentage. */
+  allowance: number
+  /** Match play or a team total, for the games that offer both. */
+  format: GameFormat
+  /** The two sides, as player positions; null for an individual game. */
+  teams: [number[], number[]] | null
+  wolfPoints: WolfPoints
+  /**
+   * Foursomes and greensomes play one ball per team, so the round holds one
+   * "player" per team. These are the names of the people in each team.
+   */
+  members: [string[], string[]] | null
+}
+
+/** The wolf's choice on a hole: a partner's position, or alone. */
+export type WolfChoice = number | 'lone' | null
+
 export interface Round {
   id: string
   courseId: string
@@ -41,6 +91,11 @@ export interface Round {
   players: RoundPlayer[]
   /** scores[player][hole], hole counted from 0 over the full layout. */
   scores: (number | null)[][]
+  game: GameConfig | null
+  /** putts[player][hole]; null when putts are not being counted. */
+  putts: (number | null)[][] | null
+  /** The wolf's choice per hole, counted like scores. Only used by Wolf. */
+  wolf: WolfChoice[]
   createdAt: number
   updatedAt: number
 }
@@ -100,6 +155,22 @@ export function editPlayer(
   return { ...round, players, updatedAt: now }
 }
 
+/** One tap on a putts counter. The first tap sets two putts. Minus below zero clears it. */
+export function tapPutts(round: Round, player: number, hole: number, delta: 1 | -1, now: number): Round {
+  if (!round.putts || !round.players[player] || !roundHoles(round).includes(hole)) return round
+  const putts = round.putts.map((row) => row.slice())
+  const current = putts[player][hole]
+  putts[player][hole] = current == null ? 2 : current + delta < 0 ? null : Math.min(9, current + delta)
+  return { ...round, putts, updatedAt: now }
+}
+
+export function setWolfChoice(round: Round, hole: number, choice: WolfChoice, now: number): Round {
+  if (!roundHoles(round).includes(hole)) return round
+  const wolf = round.wolf.slice()
+  wolf[hole] = choice
+  return { ...round, wolf, updatedAt: now }
+}
+
 export function createRound(args: {
   id: string
   now: number
@@ -108,6 +179,8 @@ export function createRound(args: {
   length: RoundLength
   players: PlayerSetup[]
   defaultName: (n: number) => string
+  game?: GameConfig | null
+  putts?: boolean
 }): Round {
   const { course, layout } = args
   const holeCount = layout.par.length
@@ -138,6 +211,9 @@ export function createRound(args: {
     length: holeCount <= 9 ? '18' : args.length,
     players,
     scores: players.map(() => new Array<number | null>(holeCount).fill(null)),
+    game: args.game ?? null,
+    putts: args.putts ? players.map(() => new Array<number | null>(holeCount).fill(null)) : null,
+    wolf: new Array<WolfChoice>(holeCount).fill(null),
     createdAt: args.now,
     updatedAt: args.now,
   }
@@ -208,6 +284,46 @@ function normalizeTee(raw: unknown, holeCount: number | null): TeeSnapshot | nul
   return { id: raw.id, name: raw.name, par, strokeIndex, yards, rating: num(raw.rating), slope: num(raw.slope) }
 }
 
+function positions(v: unknown, playerCount: number): number[] | null {
+  if (!Array.isArray(v) || v.length === 0) return null
+  return v.every((n) => Number.isInteger(n) && n >= 0 && n < playerCount) ? (v as number[]).slice() : null
+}
+
+function names(v: unknown): string[] | null {
+  return Array.isArray(v) && v.every((n) => typeof n === 'string') ? (v as string[]).slice() : null
+}
+
+function normalizeGame(raw: unknown, playerCount: number): GameConfig | null {
+  if (!isObject(raw) || !GAME_IDS.includes(raw.id as GameId)) return null
+  let teams: GameConfig['teams'] = null
+  if (Array.isArray(raw.teams) && raw.teams.length === 2) {
+    const a = positions(raw.teams[0], playerCount)
+    const b = positions(raw.teams[1], playerCount)
+    if (a && b && !a.some((p) => b.includes(p))) teams = [a, b]
+  }
+  let members: GameConfig['members'] = null
+  if (Array.isArray(raw.members) && raw.members.length === 2) {
+    const a = names(raw.members[0])
+    const b = names(raw.members[1])
+    if (a && b) members = [a, b]
+  }
+  const stored = isObject(raw.wolfPoints) ? raw.wolfPoints : {}
+  const point = (key: keyof WolfPoints) => {
+    const v = num(stored[key])
+    return v != null && v >= 0 && v <= 99 ? v : DEFAULT_WOLF_POINTS[key]
+  }
+  const allowance = num(raw.allowance)
+  return {
+    id: raw.id as GameId,
+    net: raw.net !== false,
+    allowance: allowance != null && allowance >= 0 && allowance <= 100 ? allowance : 100,
+    format: raw.format === 'total' ? 'total' : 'match',
+    teams,
+    wolfPoints: { pair: point('pair'), others: point('others'), lone: point('lone'), loneLoss: point('loneLoss') },
+    members,
+  }
+}
+
 /** Returns a clean round, or null when the stored value cannot be trusted. */
 export function normalizeRound(raw: unknown): Round | null {
   if (!isObject(raw)) return null
@@ -241,6 +357,24 @@ export function normalizeRound(raw: unknown): Round | null {
     })
   })
 
+  // Rounds saved before games, putts and Wolf existed have none of these.
+  const storedPutts = Array.isArray(raw.putts) ? raw.putts : null
+  const putts = storedPutts
+    ? players.map((_, i) => {
+        const row: unknown[] = Array.isArray(storedPutts[i]) ? storedPutts[i] : []
+        return Array.from({ length: count }, (_, h) => {
+          const v = row[h]
+          return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 9 ? v : null
+        })
+      })
+    : null
+  const storedWolf: unknown[] = Array.isArray(raw.wolf) ? raw.wolf : []
+  const wolf = Array.from({ length: count }, (_, h): WolfChoice => {
+    const v = storedWolf[h]
+    if (v === 'lone') return 'lone'
+    return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < players.length ? v : null
+  })
+
   const createdAt = num(raw.createdAt) ?? 0
   return {
     id: raw.id,
@@ -252,6 +386,9 @@ export function normalizeRound(raw: unknown): Round | null {
     length: raw.length,
     players,
     scores,
+    game: normalizeGame(raw.game, players.length),
+    putts,
+    wolf,
     createdAt,
     updatedAt: num(raw.updatedAt) ?? createdAt,
   }

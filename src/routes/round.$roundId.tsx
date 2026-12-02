@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
-import { HoleJump, HoleRow, NineRow, PlayerTile } from '../components/scoring'
+import { GameStrip, HoleJump, HoleRow, NineRow, PlayerTile } from '../components/scoring'
+import { gameTitle, resultLines } from '../games/format'
+import { scoreGame, strokesInGame } from '../games/index'
 import { SaveStatus, TextField, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
 import { sum } from '../lib/courses'
 import { courseHandicap } from '../lib/handicap'
@@ -52,7 +54,19 @@ function Scoring({ round }: { round: Round }) {
   const holes = roundHoles(round)
   const totals = roundTotals(round)
   const lead = leaderFlags(totals)
-  const strokes = round.players.map((_, p) => playerStrokes(round, p))
+  // With a net game the dots show that game's strokes; otherwise each player's own.
+  const strokes =
+    (round.game?.net ? strokesInGame(round) : null) ?? round.players.map((_, p) => playerStrokes(round, p))
+  const result = scoreGame(round)
+  const extra = (p: number) =>
+    result?.kind !== 'points' ? undefined : result.unit === 'skins' ? t.skinsWon(result.points[p]) : t.points(result.points[p])
+  const stripLines = !result
+    ? []
+    : result.kind === 'points'
+      ? result.carried > 0
+        ? [t.carried(result.carried)]
+        : []
+      : resultLines(round, result, t)
   const segments = nineSegments(round)
   const count = round.players.length
 
@@ -65,9 +79,10 @@ function Scoring({ round }: { round: Round }) {
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
           {round.players.map((player, p) => (
-            <PlayerTile key={p} name={player.name} index={player.index} total={totals[p]} lead={lead[p]} compact={count >= 3} />
+            <PlayerTile key={p} name={player.name} index={player.index} total={totals[p]} lead={lead[p]} compact={count >= 3} extra={extra(p)} />
           ))}
         </div>
+        {result && <GameStrip title={gameTitle(round, t)} lines={stripLines} />}
         <HoleJump
           holes={holes}
           done={(h) => round.scores.some((row) => row[h] != null)}

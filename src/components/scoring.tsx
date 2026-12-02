@@ -15,6 +15,8 @@ export function PlayerTile(props: {
   lead: boolean
   /** Three or four tiles across: shorter lines. */
   compact: boolean
+  /** The player's points in the game, when it has them. */
+  extra?: string
 }) {
   const { total, compact } = props
   const played = total.thru > 0
@@ -33,6 +35,7 @@ export function PlayerTile(props: {
       <span className={`truncate font-bold ${compact ? 'text-[14px]' : 'text-[15px]'}`}>{props.name}</span>
       <b className="font-display text-[38px] leading-none font-bold tabular-nums">{played ? total.strokes : DASH}</b>
       <span className={line}>{played ? t.thru(rel(total.strokes - total.par), total.thru) : t.noHoles}</span>
+      {props.extra != null && <span className={`${line} font-bold`}>{props.extra}</span>}
       {total.nines.length > 1 && (
         <span className={line}>
           {!played ? BLANK : compact ? `${nines[0]} · ${nines[1]}` : t.outIn(nines[0], nines[1])}
@@ -40,6 +43,20 @@ export function PlayerTile(props: {
       )}
       <span className={line}>{total.netToPar != null ? t.net(rel(total.netToPar)) : BLANK}</span>
       <span className={line}>{[hcp, index].filter(Boolean).join(' · ') || BLANK}</span>
+    </div>
+  )
+}
+
+/* ---- game strip ---- */
+
+/** The game and where it stands, under the player tiles. */
+export function GameStrip(props: { title: string; lines: string[] }) {
+  return (
+    <div className="rounded-lg border-2 border-ink px-2 py-1 text-[14px] leading-snug font-bold">
+      <div className="font-display text-[16px] leading-tight tracking-[0.04em] uppercase">{props.title}</div>
+      {props.lines.map((line, i) => (
+        <div key={i}>{line}</div>
+      ))}
     </div>
   )
 }

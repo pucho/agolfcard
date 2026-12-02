@@ -49,6 +49,40 @@ export function Segmented<T extends string>(props: {
   )
 }
 
+/** Like the segmented selector, for more options than fit on one row. */
+export function Choices<T extends string>(props: {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  columns?: 1 | 2
+}) {
+  return (
+    <div role="group" aria-label={props.label} className={`grid gap-1.5 ${props.columns === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+      {props.options.map((option) => {
+        const selected = option.value === props.value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => props.onChange(option.value)}
+            className={
+              'min-h-[44px] min-w-0 rounded-lg border-2 border-ink px-2 py-2 text-[16px] leading-tight font-bold ' +
+              (selected ? 'bg-ink text-paper' : 'bg-paper text-ink')
+            }
+          >
+            {option.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The 13 px bold uppercase label used above a group of controls. */
+export const fieldLabel = 'text-[13px] font-bold uppercase'
+
 /** A 13 px bold uppercase label above a 46 px field. */
 export function TextField(props: {
   label: string

@@ -48,10 +48,15 @@ export function playerPlayingHandicap(round: Round, player: number): number | nu
  * round get zero. Uses the stroke indexes of the player's own tee.
  */
 export function playerStrokes(round: Round, player: number): number[] {
+  return spreadStrokes(round, player, playerPlayingHandicap(round, player))
+}
+
+/** Spreads any handicap over the holes in play, by the stroke indexes of the player's tee. */
+export function spreadStrokes(round: Round, player: number, hcp: number | null): number[] {
   const holes = roundHoles(round)
   const si = round.players[player].tee.strokeIndex
   const perHole = strokesPerHole(
-    playerPlayingHandicap(round, player),
+    hcp,
     holes.map((h) => si[h]),
   )
   const result = new Array<number>(layoutHoleCount(round)).fill(0)
