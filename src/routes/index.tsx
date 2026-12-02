@@ -222,6 +222,7 @@ function Setup() {
               ...available.map((g) => ({ value: g.id, label: t.gameNames[g.id] })),
             ]}
           />
+          {def && <p className={hint}>{t.gameAbout[def.id]}</p>}
           {def?.formats && (
             <Segmented
               label={t.format}

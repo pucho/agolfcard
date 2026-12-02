@@ -30,6 +30,7 @@ function Settle() {
           <>
             <section className={box}>
               <h2 className={h2}>{gameTitle(round, t)}</h2>
+              {round.game && <p className={hint}>{t.gameAbout[round.game.id]}</p>}
               {!isComplete(round) && <p className={hint}>{t.settleLive}</p>}
               {result.kind !== 'points' && (
                 <ul className="font-bold">

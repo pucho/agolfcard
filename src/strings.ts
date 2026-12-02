@@ -98,6 +98,28 @@ const es = {
     foursomes: 'Foursomes',
     greensomes: 'Greensomes',
   },
+  gameAbout: {
+    stableford:
+      'Cada hoyo da puntos según el resultado: par 2, bogey 1, birdie 3, águila 4, doble bogey o más 0. Gana quien suma más puntos.',
+    skins:
+      'El resultado más bajo del hoyo gana un skin. Si hay empate en el más bajo, el skin se acumula para el hoyo siguiente.',
+    match:
+      'Dos jugadores, hoyo por hoyo: el resultado más bajo gana el hoyo. Termina cuando la ventaja es mayor que los hoyos que quedan, por ejemplo "3 y 2".',
+    nassau:
+      'Tres matches en la misma ronda: la ida, la vuelta y los 18 hoyos. Entre dos jugadores, o entre dos parejas a mejor pelota.',
+    nines:
+      'Tres jugadores se reparten 9 puntos en cada hoyo: 5 al mejor, 3 al segundo y 1 al tercero. Los que empatan se reparten sus puntos.',
+    fourball:
+      'Dos parejas, cada jugador con su pelota. En cada hoyo cuenta la mejor pelota de la pareja. Se juega match play o al total contra el par.',
+    sixes:
+      'Cuatro jugadores que cambian de pareja cada seis hoyos. Cada hoyo ganado a mejor pelota da un punto a cada jugador de la pareja.',
+    wolf:
+      'El wolf rota en cada hoyo, en el orden de los jugadores. Elige un compañero o juega solo contra los otros tres. Se compara la mejor pelota de cada lado.',
+    foursomes:
+      'Dos parejas con una sola pelota por pareja, a golpes alternados. El hándicap del equipo es la mitad de la suma de los dos.',
+    greensomes:
+      'Dos parejas: los dos salen, eligen una pelota y siguen a golpes alternados. El hándicap del equipo es 60% del menor más 40% del mayor.',
+  },
   scoring: 'Golpes del juego',
   scoringNet: 'Neto',
   scoringGross: 'Gross',
@@ -242,6 +264,28 @@ const en: typeof es = {
     wolf: 'Wolf',
     foursomes: 'Foursomes',
     greensomes: 'Greensomes',
+  },
+  gameAbout: {
+    stableford:
+      'Each hole scores points by result: par 2, bogey 1, birdie 3, eagle 4, double bogey or worse 0. The most points wins.',
+    skins:
+      'The lowest score on a hole wins a skin. If the lowest score is tied, the skin carries over to the next hole.',
+    match:
+      'Two players, hole by hole: the lower score wins the hole. It ends when the lead is larger than the holes left, for example "3 & 2".',
+    nassau:
+      'Three matches in one round: the front nine, the back nine and all 18. Between two players, or two pairs playing better ball.',
+    nines:
+      'Three players share 9 points on each hole: 5 for the best, 3 for the second and 1 for the third. Players who tie share their points.',
+    fourball:
+      'Two pairs, each player with their own ball. The better ball of each pair counts on every hole. Played as match play or as a total against par.',
+    sixes:
+      'Four players who change partners every six holes. Each hole won on better ball scores one point for each player in the pair.',
+    wolf:
+      'The wolf rotates each hole, in the order the players were entered. The wolf picks a partner or plays alone against the other three. Sides are compared on better ball.',
+    foursomes:
+      'Two pairs with one ball per pair, playing alternate shots. The team handicap is half the two handicaps combined.',
+    greensomes:
+      'Two pairs: both tee off, choose one ball and play alternate shots from there. The team handicap is 60% of the lower plus 40% of the higher.',
   },
   scoring: 'Game strokes',
   scoringNet: 'Net',
