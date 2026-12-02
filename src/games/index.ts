@@ -1,11 +1,14 @@
 import { DEFAULT_WOLF_POINTS, type GameConfig, type GameFormat, type GameId, type Round } from '../lib/round'
+import { fourball } from './fourball'
+import { match } from './match'
+import { nassau } from './nassau'
 import { skins } from './skins'
 import { stableford } from './stableford'
 import { gameStrokes } from './strokes'
 import type { GameDef, GameResult } from './types'
 
 /** Every game, in the order the setup screen offers them. */
-export const games: GameDef[] = [stableford, skins]
+export const games: GameDef[] = [stableford, skins, match, nassau, fourball]
 
 export function findGame(id: GameId | null | undefined): GameDef | undefined {
   return games.find((g) => g.id === id)
