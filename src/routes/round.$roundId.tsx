@@ -3,7 +3,8 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { GameStrip, HoleJump, HoleRow, NineRow, PlayerTile } from '../components/scoring'
 import { gameTitle, resultLines } from '../games/format'
 import { scoreGame, strokesInGame } from '../games/index'
-import { SaveStatus, TextField, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
+import { wolfOn } from '../games/wolf'
+import { SaveStatus, Segmented, TextField, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
 import { sum } from '../lib/courses'
 import { courseHandicap } from '../lib/handicap'
 import { MAX_NAME, type Round, layoutHoleCount, parseHcp, parseIndex, roundHoles } from '../lib/round'
@@ -39,6 +40,7 @@ function RoundScreen() {
 function Scoring({ round }: { round: Round }) {
   const tap = useStore((s) => s.tap)
   const tapPutts = useStore((s) => s.tapPutts)
+  const setWolf = useStore((s) => s.setWolf)
   const header = useRef<HTMLElement>(null)
 
   // The sticky header changes height with the number of players. Hole rows
@@ -108,6 +110,16 @@ function Scoring({ round }: { round: Round }) {
                 strokes={strokes}
                 onTap={(p, delta) => tap(round.id, p, h, delta)}
                 onPutt={(p, delta) => tapPutts(round.id, p, h, delta)}
+                footer={
+                  round.game?.id === 'wolf' && (
+                    <WolfChoice
+                      round={round}
+                      hole={h}
+                      wolf={wolfOn(holes.indexOf(h), count)}
+                      onChoose={(choice) => setWolf(round.id, h, choice)}
+                    />
+                  )
+                }
               />
             ))}
             <NineRow round={round} nines={totals.map((total) => total.nines[s])} holes={segment.holes.length} />
@@ -121,15 +133,46 @@ function Scoring({ round }: { round: Round }) {
   )
 }
 
+/** The one extra tap Wolf needs per hole: the wolf's partner, or alone. */
+function WolfChoice(props: {
+  round: Round
+  hole: number
+  wolf: number
+  onChoose: (choice: number | 'lone') => void
+}) {
+  const { round, wolf } = props
+  const choice = round.wolf[props.hole]
+  return (
+    <div className="flex flex-col gap-1 border-t-2 border-ink pt-2">
+      <span className="text-[14px] font-bold">{t.wolfOf(round.players[wolf].name)}</span>
+      <Segmented
+        label={t.wolfChoice(props.hole + 1)}
+        value={choice == null ? '' : String(choice)}
+        onChange={(value) => props.onChoose(value === 'lone' ? 'lone' : Number(value))}
+        options={[
+          ...round.players.flatMap((player, p) => (p === wolf ? [] : [{ value: String(p), label: player.name }])),
+          { value: 'lone', label: t.wolfLone },
+        ]}
+      />
+    </div>
+  )
+}
+
 /** Names, indexes and course handicaps, editable while the round is scored. */
 function PlayersBox({ round }: { round: Round }) {
   const nine = roundHoles(round).length < layoutHoleCount(round)
+  const members = round.game?.members
   return (
     <section className={box}>
       <h2 className={h2}>{t.players}</h2>
       {round.players.map((_, p) => (
         <PlayerEditor key={p} round={round} player={p} />
       ))}
+      {members && (
+        <p className={hint}>
+          {members.map((team) => t.teamOf(team.join(' + '))).join('. ')}. {t.teamHint}
+        </p>
+      )}
       <p className={hint}>
         {t.editHint}
         {nine ? ` ${t.nineHint}` : ''}
@@ -157,7 +200,8 @@ function PlayerEditor({ round, player }: { round: Round; player: number }) {
           edit(round.id, player, { name: value.trim() ? value.slice(0, MAX_NAME) : t.player(player + 1) })
         }}
       />
-      <TextField
+      {/* A team has a handicap but no index of its own. */}
+      {round.game?.members ? <span /> : <TextField
         label={t.index}
         value={index}
         inputMode="decimal"
@@ -173,7 +217,7 @@ function PlayerEditor({ round, player }: { round: Round; player: number }) {
             edit(round.id, player, { index: parsed, hcp: auto })
           }
         }}
-      />
+      />}
       <TextField
         label={t.hcp}
         value={hcp}

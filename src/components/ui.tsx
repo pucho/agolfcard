@@ -36,7 +36,7 @@ export function Segmented<T extends string>(props: {
             aria-pressed={selected}
             onClick={() => props.onChange(option.value)}
             className={
-              'min-h-[42px] min-w-0 flex-1 px-1.5 py-2 text-[16px] leading-tight font-bold ' +
+              'min-h-[42px] min-w-0 flex-1 px-1.5 py-2 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] ' +
               (i > 0 ? 'border-l-2 border-ink ' : '') +
               (selected ? 'bg-ink text-paper' : 'bg-transparent')
             }

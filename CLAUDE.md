@@ -35,15 +35,17 @@ build, serve `dist/` under a subpath, load it once, stop the server and reload.
 
 ## Build-out
 
-**Status: steps 1-6 and 8 done; live at https://pucho.github.io/agolfcard/
-since 1 December 2026. Open: step 7, Fran's check of both courses against the
-printed cards.** Update this line when a step lands.
+**Status: version 1 (steps 1-6, 8) is live at
+https://pucho.github.io/agolfcard/. Version 2 (steps 9-13, the games) is built
+and committed on 1 December 2026 but not pushed, so not yet live. Open: step
+7, Fran's check of both courses against the printed cards.** Update this line
+when a step lands.
 
 - Follow the build steps in PLAN.md in order. A step is done only when its
   check has been run and its output seen, not when the code is written.
 - One commit per step.
 - Step 7 (Fran checks the numbers against the printed cards) waits for Fran.
-  Version 2 (games, steps 9-13) starts only when Fran asks.
+  Fran asked for version 2 (games, steps 9-13) on 1 December 2026.
 - The "Open decisions" defaults in PLAN.md apply unless Fran says otherwise.
 
 ## Rules that cause silent damage if broken
@@ -72,10 +74,27 @@ printed cards.** Update this line when a step lands.
 - **Scoring maths lives in pure functions in `src/lib/`, with tests.**
   Components call them and never work out handicaps, strokes or totals inline.
   Par, stroke index and score marks follow each player's own tee.
+- **A game reads the scorecard and never changes it.** Each game is one
+  module in `src/games/` with a pure `score(round, options)` and tests, listed
+  in the registry in `src/games/index.ts`. Scores are returned as data
+  (`GameResult`); the words come from `src/games/format.ts` and the strings
+  file.
+- **Game strokes:** the allowance is applied to each handicap first, then for
+  every game except Stableford the lowest handicap plays off zero and the rest
+  take the difference (`gameStrokes` in `src/games/strokes.ts`). PLAN.md says
+  this for match play, Nines and fourball; applying it to Skins, Sixes and
+  Wolf too was Claude's choice. With a net game on, the dots on a hole show
+  the game's strokes; the "Neto" line on a tile is always the player's own
+  handicap at 100%.
+- **Foursomes and greensomes have one counter per team.** The round is created
+  with two "players", one per team, carrying the team handicap; the people's
+  names are in `game.members`. Everything else then works unchanged.
 - **All interface text goes through `src/strings.ts`.** Spanish is the
   default, English sits alongside.
 - **Storage is one versioned key**, read and written only in
   `src/lib/store.ts`, with try/catch on every access and stored data
-  normalised on load. Changing the stored shape needs a version bump and a
-  migration: people have rounds on their phones.
+  normalised on load. A new optional field that `normalizeRound` fills with a
+  default (as `game`, `putts` and `wolf` were) needs no bump. Any other change
+  to the stored shape needs a version bump and a migration: people have rounds
+  on their phones.
 - **No server, accounts, analytics or network calls in version 1.**

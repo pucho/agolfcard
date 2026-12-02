@@ -1,11 +1,13 @@
 import { type Course, type Layout, findCourse, findLayout, findTee, sum, teePar } from './courses'
 import { courseHandicap } from './handicap'
+import { isTeamBall, teamHandicap } from '../games/foursomes'
 import { PAIRINGS, defaultGame } from '../games/index'
 import type { GameDef } from '../games/types'
 import {
   DEFAULT_WOLF_POINTS,
   type GameConfig,
   type GameFormat,
+  MAX_NAME,
   MAX_PLAYERS,
   type PlayerSetup,
   type Round,
@@ -112,5 +114,34 @@ export function toGameConfig(def: GameDef, draft: DraftGame, people: number): Ga
       lone: whole(draft.wolfPoints.lone, w.lone, 99),
       loneLoss: whole(draft.wolfPoints.loneLoss, w.loneLoss, 99),
     },
+  }
+}
+
+/**
+ * What the round is created with. Most games keep one counter per player.
+ * Foursomes and greensomes play one ball per team, so the four people become
+ * two "players", one per team: the pair's names, their team handicap and the
+ * tee of the first of the pair.
+ */
+export function roundInput(
+  def: GameDef | undefined,
+  draft: DraftGame,
+  players: PlayerSetup[],
+  defaultName: (n: number) => string,
+): { players: PlayerSetup[]; game: GameConfig | null } {
+  if (!def) return { players, game: null }
+  const game = toGameConfig(def, draft, players.length)
+  if (!isTeamBall(def.id) || !game.teams) return { players, game }
+  const names = players.map((p, i) => p.name.trim() || defaultName(i + 1))
+  const short = Math.floor((MAX_NAME - 1) / 2)
+  const teams = game.teams.map(([a, b]) => ({
+    name: `${names[a].slice(0, short)}/${names[b].slice(0, short)}`,
+    index: null,
+    hcp: teamHandicap(def.id, players[a].hcp, players[b].hcp),
+    teeId: players[a].teeId,
+  }))
+  return {
+    players: teams,
+    game: { ...game, teams: [[0], [1]], members: [game.teams[0].map((p) => names[p]), game.teams[1].map((p) => names[p])] },
   }
 }

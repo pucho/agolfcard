@@ -11,7 +11,7 @@ import {
   initialDraft,
   initialDraftGame,
   lastTeeFor,
-  toGameConfig,
+  roundInput,
   toPlayerSetup,
 } from '../lib/setup'
 import { useStore } from '../lib/store'
@@ -85,9 +85,13 @@ function Setup() {
       course,
       layout,
       length,
-      players: players.map((p) => toPlayerSetup(p, layout)),
+      ...roundInput(
+        def,
+        game,
+        players.map((p) => toPlayerSetup(p, layout)),
+        t.player,
+      ),
       defaultName: t.player,
-      game: def ? toGameConfig(def, game, players.length) : null,
       putts,
     })
     addRound(round)

@@ -4,7 +4,9 @@ Live at https://pucho.github.io/agolfcard/
 
 Phone-first golf scorecard for Club de Golf del Uruguay and La Tahona. Pick the
 course and tees, enter up to four players, count strokes hole by hole, and see
-gross and net totals. Rounds are saved on the phone.
+gross and net totals. Rounds are saved on the phone. A round can carry a game:
+Stableford, Skins, match play, Nassau, Nines, fourball, Sixes, Wolf, foursomes
+or greensomes.
 
 `PLAN.md` is the brief. `CLAUDE.md` has the working rules.
 
