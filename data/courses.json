@@ -1,0 +1,93 @@
+{
+  "courses": [
+    {
+      "id": "club-de-golf-del-uruguay",
+      "name": "Club de Golf del Uruguay",
+      "shortName": "Punta Carretas",
+      "city": "Montevideo",
+      "department": "Montevideo",
+      "layouts": [
+        {
+          "id": "main",
+          "name": "18 hoyos",
+          "par": [4, 4, 4, 4, 5, 3, 4, 4, 5, 4, 3, 5, 4, 5, 4, 4, 3, 4],
+          "strokeIndex": [15, 1, 7, 11, 5, 9, 13, 17, 3, 2, 10, 12, 14, 6, 18, 16, 4, 8],
+          "tees": [
+            {
+              "id": "azul",
+              "name": "Azul",
+              "yards": [322, 449, 412, 349, 498, 188, 366, 325, 518, 413, 169, 547, 381, 533, 304, 338, 173, 395],
+              "rating": 73.8,
+              "slope": 137
+            },
+            {
+              "id": "blanca",
+              "name": "Blanca",
+              "yards": [311, 436, 401, 326, 460, 175, 353, 311, 499, 396, 156, 506, 355, 518, 294, 328, 159, 378],
+              "rating": 72.2,
+              "slope": 133
+            },
+            {
+              "id": "dorada",
+              "name": "Dorada",
+              "yards": [300, 398, 394, 308, 449, 165, 335, 302, 480, 379, 148, 489, 324, 503, 285, 314, 152, 358],
+              "rating": 70.7,
+              "slope": 129
+            },
+            {
+              "id": "roja",
+              "name": "Roja",
+              "yards": [285, 385, 385, 271, 396, 155, 303, 295, 442, 331, 143, 454, 277, 461, 242, 305, 147, 336],
+              "rating": 68.4,
+              "slope": 123
+            }
+          ]
+        }
+      ],
+      "source": "https://thegrint.com/golf-courses/rest-of-world/uruguay/club-de-golf-del-uruguay/club-de-golf-del-uruguay",
+      "asOf": "2026-12-01",
+      "verified": false
+    },
+    {
+      "id": "la-tahona",
+      "name": "La Tahona Golf Club",
+      "shortName": "La Tahona",
+      "city": "Ciudad de la Costa",
+      "department": "Canelones",
+      "layouts": [
+        {
+          "id": "main",
+          "name": "18 hoyos",
+          "par": [4, 5, 3, 4, 4, 4, 4, 3, 5, 4, 3, 4, 4, 5, 4, 3, 4, 4],
+          "strokeIndex": [5, 7, 15, 3, 13, 9, 1, 17, 11, 6, 18, 10, 14, 2, 16, 12, 4, 8],
+          "tees": [
+            {
+              "id": "black",
+              "name": "Negra",
+              "yards": [352, 484, 203, 397, 388, 334, 398, 221, 470, 426, 175, 455, 320, 570, 310, 151, 436, 412],
+              "rating": 71.2,
+              "slope": 126
+            },
+            {
+              "id": "blue",
+              "name": "Azul",
+              "yards": [329, 453, 186, 347, 351, 309, 368, 203, 453, 370, 150, 413, 296, 545, 283, 112, 406, 385],
+              "rating": 68.7,
+              "slope": 122
+            },
+            {
+              "id": "red",
+              "name": "Roja",
+              "yards": [316, 420, 152, 299, 336, 285, 338, 174, 416, 358, 140, 387, 276, 517, 257, 103, 361, 339],
+              "rating": 66.3,
+              "slope": 116
+            }
+          ]
+        }
+      ],
+      "source": "https://thegrint.com/golf-courses/rest-of-world/uruguay/la-tahona-golf-club/la-tahona-golf-club",
+      "asOf": "2026-12-01",
+      "verified": false
+    }
+  ]
+}
