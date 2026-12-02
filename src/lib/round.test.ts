@@ -4,6 +4,7 @@ import {
   editPlayer,
   holesForLength,
   isComplete,
+  keepLatest,
   normalizeRound,
   normalizeStored,
   parseHcp,
@@ -130,5 +131,16 @@ describe('editPlayer', () => {
     expect(next.updatedAt).toBe(77)
     expect(round.players[1].hcp).toBe(17)
     expect(editPlayer(round, 9, { hcp: 1 }, 77)).toBe(round)
+  })
+})
+
+describe('flushing old rounds', () => {
+  it('keeps only the most recent round, whatever the order', () => {
+    const a = { ...fixtureRound(), id: 'a', createdAt: 1 }
+    const b = { ...fixtureRound(), id: 'b', createdAt: 3 }
+    const c = { ...fixtureRound(), id: 'c', createdAt: 2 }
+    expect(keepLatest([a, b, c]).map((r) => r.id)).toEqual(['b'])
+    expect(keepLatest([b])).toEqual([b])
+    expect(keepLatest([])).toEqual([])
   })
 })

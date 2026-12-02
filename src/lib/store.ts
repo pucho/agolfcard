@@ -5,6 +5,7 @@ import {
   STORAGE_VERSION,
   type WolfChoice,
   editPlayer,
+  keepLatest,
   normalizeStored,
   setWolfChoice,
   tapPutts,
@@ -43,6 +44,9 @@ interface State {
   setWolf: (roundId: string, hole: number, choice: WolfChoice) => void
   editPlayer: (roundId: string, player: number, change: Partial<Pick<RoundPlayer, 'name' | 'index' | 'hcp'>>) => void
   removeRound: (roundId: string) => void
+  /** Deletes every round except the most recent one. */
+  removeOlder: () => void
+  removeAll: () => void
   retrySave: () => void
 }
 
@@ -62,6 +66,8 @@ export const useStore = create<State>((set, get) => {
     editPlayer: (roundId, player, change) =>
       commit(get().rounds.map((r) => (r.id === roundId ? editPlayer(r, player, change, Date.now()) : r))),
     removeRound: (roundId) => commit(get().rounds.filter((r) => r.id !== roundId)),
+    removeOlder: () => commit(keepLatest(get().rounds)),
+    removeAll: () => commit([]),
     retrySave: () => set({ saveFailed: !write(get().rounds) }),
   }
 })

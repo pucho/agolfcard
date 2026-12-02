@@ -229,6 +229,12 @@ export function hasScores(round: Round): boolean {
   return round.scores.some((row) => row.some((s) => s != null))
 }
 
+/** The rounds left after flushing: only the most recent one, by start time. */
+export function keepLatest(rounds: Round[]): Round[] {
+  if (rounds.length === 0) return []
+  return [rounds.reduce((latest, r) => (r.createdAt > latest.createdAt ? r : latest))]
+}
+
 export function newId(now: number): string {
   return now.toString(36) + '-' + Math.random().toString(36).slice(2, 8)
 }

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { ConfirmButton, TopBar, box, button, h1, h2, wrap } from '../components/ui'
+import { ConfirmButton, TopBar, box, button, h1, h2, hint, wrap } from '../components/ui'
 import { layoutHoleCount } from '../lib/round'
 import { useStore } from '../lib/store'
 import { rel, roundTotals } from '../lib/totals'
@@ -10,6 +10,8 @@ export const Route = createFileRoute('/rounds')({ component: History })
 function History() {
   const rounds = useStore((s) => s.rounds)
   const removeRound = useStore((s) => s.removeRound)
+  const removeOlder = useStore((s) => s.removeOlder)
+  const removeAll = useStore((s) => s.removeAll)
   return (
     <>
       <TopBar>
@@ -53,6 +55,25 @@ function History() {
         <Link to="/" className={button.secondary}>
           {t.newRound}
         </Link>
+        {rounds.length > 0 && (
+          <section className={box}>
+            <h2 className={h2}>{t.cleanUp}</h2>
+            <p className={hint}>
+              {t.roundCount(rounds.length)} {t.cannotUndo}
+            </p>
+            {rounds.length > 1 && (
+              <>
+                <ConfirmButton
+                  label={t.removeOlder(rounds.length - 1)}
+                  confirmLabel={t.confirmRemove}
+                  onConfirm={removeOlder}
+                />
+                <p className={hint}>{t.removeOlderHint}</p>
+              </>
+            )}
+            <ConfirmButton label={t.removeAll} confirmLabel={t.confirmRemove} onConfirm={removeAll} />
+          </section>
+        )}
       </main>
     </>
   )
