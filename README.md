@@ -1,5 +1,7 @@
 # agolfcard
 
+Live at https://pucho.github.io/agolfcard/
+
 Phone-first golf scorecard for Club de Golf del Uruguay and La Tahona. Pick the
 course and tees, enter up to four players, count strokes hole by hole, and see
 gross and net totals. Rounds are saved on the phone.

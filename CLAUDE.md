@@ -35,9 +35,9 @@ build, serve `dist/` under a subpath, load it once, stop the server and reload.
 
 ## Build-out
 
-**Status: steps 1-6 done, step 8 built and checked locally (1 December 2026).
-Open: step 7, Fran's check of both courses against the printed cards, and the
-first deploy to GitHub Pages.** Update this line when a step lands.
+**Status: steps 1-6 and 8 done; live at https://pucho.github.io/agolfcard/
+since 1 December 2026. Open: step 7, Fran's check of both courses against the
+printed cards.** Update this line when a step lands.
 
 - Follow the build steps in PLAN.md in order. A step is done only when its
   check has been run and its output seen, not when the code is written.
